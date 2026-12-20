@@ -13,20 +13,36 @@ MAX_CHARS = 160
 
 
 def validate(text):
-    if not 1 <= len(text) <= MAX_CHARS:
-        raise ValueError("entry must be 1 to 160 characters")
-    if text != text.strip() or not text.strip():
+    """Return the entry unchanged, or raise if it breaks the gate."""
+    if not isinstance(text, str):
+        raise TypeError("entry must be text")
+    if len(text) < 1:
+        raise ValueError("entry must not be empty")
+    if len(text) > MAX_CHARS:
+        raise ValueError("entry must be at most 160 characters")
+    if text != text.strip():
         raise ValueError("entry must not have surrounding whitespace")
-    if any(char in text for char in "\n\r\t"):
-        raise ValueError("entry must be one line")
+    if not text.strip():
+        raise ValueError("entry must not be only whitespace")
+    for char in text:
+        if char in "\n\r\t":
+            raise ValueError("entry must be one line")
     return text
 
 
-def main():
+def write_entry(path=OUTPUT_PATH):
+    """Validate the entry and write it as the only output file."""
     entry = validate(ENTRY)
-    os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
-    with open(OUTPUT_PATH, "w", encoding="utf-8", newline="") as handle:
+    directory = os.path.dirname(path)
+    if directory:
+        os.makedirs(directory, exist_ok=True)
+    with open(path, "w", encoding="utf-8", newline="") as handle:
         handle.write(entry)
+    return entry
+
+
+def main():
+    write_entry()
 
 
 if __name__ == "__main__":
